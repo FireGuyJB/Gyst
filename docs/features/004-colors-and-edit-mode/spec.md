@@ -26,7 +26,7 @@ Feedback after 003:
 
 ## Acceptance criteria
 
-- [x] The primary goal and each supporting goal store a `color`: one of 20
+- [x] The primary goal and each supporting goal store a `color`: one of 18
       palette names (`backend/app/palette.py`, mirrored in
       `frontend/src/lib/colors.ts`).
 - [x] The API picks a random color on create. A supporting goal's color is
@@ -39,6 +39,8 @@ Feedback after 003:
 - [x] Tasks show the muted shade of their supporting goal's color.
 - [x] Naming a slot edits the text right on the tile (no box). Enter or
       clicking away saves; Escape cancels.
+- [x] Once goals exist, the home page shows a small **+ New goal** button
+      instead of the full form.
 - [x] The rename, clear and color buttons only show in edit mode. The **Edit**
       button works the same on laptop and touch screens.
 
@@ -49,6 +51,11 @@ Feedback after 003:
 | **Database** | `goals.color` and `supporting_goals.color` (`String(20)`). The migration backfills existing rows. |
 | **API** | `app/palette.py` holds the palette and `pick_color(taken)`. `GoalRead`, `SupportingGoalRead` and `SupportingGoalDetail` gain `color`. New `PATCH /goals/{id}` with `{color}`. `SupportingGoalSet` gains an optional `color`. |
 | **Frontend** | `lib/colors.ts` maps each palette name to a tile class and a muted task class. The goal page gets an Edit/Done toggle, which `SlotTile` uses to show its buttons and a `ColorPicker` swatch grid. |
+
+After the first review, the palette went from 20 to 18 colors (the grays and
+near-duplicates were dropped, and a data migration moves lilac, slate and cloud
+to plum and taupe). Tile shades got a little more saturation, and task shades
+moved up one step (`-200`) so they're less washed out.
 
 Example: in edit mode the user clicks a supporting goal's color button and
 picks "lavender". `setSupportingGoal(goalId, 2, title, "lavender")` sends

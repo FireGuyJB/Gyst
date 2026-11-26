@@ -8,31 +8,29 @@
 // shortcut: Tailwind shades close to the Figma names, swap in exact Figma values in the styling pass.
 
 export const COLORS = {
-  yellow: { tile: "bg-yellow-300", soft: "bg-yellow-100" },
-  rose: { tile: "bg-rose-300", soft: "bg-rose-100" },
-  mint: { tile: "bg-teal-200", soft: "bg-teal-50" },
-  blue: { tile: "bg-sky-300", soft: "bg-sky-100" },
-  peach: { tile: "bg-orange-200", soft: "bg-orange-50" },
-  taupe: { tile: "bg-stone-300", soft: "bg-stone-100" },
-  indigo: { tile: "bg-indigo-300", soft: "bg-indigo-100" },
-  pink: { tile: "bg-pink-300", soft: "bg-pink-100" },
-  sage: { tile: "bg-lime-200", soft: "bg-lime-50" },
-  coral: { tile: "bg-red-300", soft: "bg-red-100" },
-  apricot: { tile: "bg-amber-200", soft: "bg-amber-50" },
-  fern: { tile: "bg-green-200", soft: "bg-green-50" },
-  jade: { tile: "bg-emerald-200", soft: "bg-emerald-50" },
-  aqua: { tile: "bg-cyan-200", soft: "bg-cyan-50" },
-  periwinkle: { tile: "bg-blue-300", soft: "bg-blue-100" },
-  lavender: { tile: "bg-violet-300", soft: "bg-violet-100" },
-  lilac: { tile: "bg-purple-200", soft: "bg-purple-50" },
-  orchid: { tile: "bg-fuchsia-200", soft: "bg-fuchsia-50" },
-  slate: { tile: "bg-slate-300", soft: "bg-slate-100" },
-  cloud: { tile: "bg-zinc-300", soft: "bg-zinc-100" },
+  yellow: { tile: "bg-yellow-300", soft: "bg-yellow-200" },
+  apricot: { tile: "bg-amber-400", soft: "bg-amber-200" },
+  peach: { tile: "bg-orange-300", soft: "bg-orange-200" },
+  coral: { tile: "bg-red-400", soft: "bg-red-200" },
+  rose: { tile: "bg-rose-300", soft: "bg-rose-200" },
+  pink: { tile: "bg-pink-300", soft: "bg-pink-200" },
+  orchid: { tile: "bg-fuchsia-300", soft: "bg-fuchsia-200" },
+  plum: { tile: "bg-purple-400", soft: "bg-purple-200" },
+  lavender: { tile: "bg-violet-300", soft: "bg-violet-200" },
+  indigo: { tile: "bg-indigo-300", soft: "bg-indigo-200" },
+  periwinkle: { tile: "bg-blue-400", soft: "bg-blue-200" },
+  blue: { tile: "bg-sky-300", soft: "bg-sky-200" },
+  aqua: { tile: "bg-cyan-300", soft: "bg-cyan-200" },
+  mint: { tile: "bg-teal-300", soft: "bg-teal-200" },
+  jade: { tile: "bg-emerald-400", soft: "bg-emerald-200" },
+  fern: { tile: "bg-green-300", soft: "bg-green-200" },
+  sage: { tile: "bg-lime-300", soft: "bg-lime-200" },
+  taupe: { tile: "bg-stone-300", soft: "bg-stone-200" },
 };
 
 export type Color = keyof typeof COLORS;
 
-/** The shades for a stored color name. Unknown names fall back to cloud. */
+/** The shades for a stored color name. Unknown names fall back to taupe. */
 export function shades(name: string) {
-  return COLORS[name as Color] ?? COLORS.cloud;
+  return COLORS[name as Color] ?? COLORS.taupe;
 }

@@ -25,6 +25,8 @@ export default function Home() {
   const [title, setTitle] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  // Once you have goals, the form hides behind a small "+ New goal" button.
+  const [adding, setAdding] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Load the saved goals when the page first appears in the browser (and again
@@ -57,6 +59,7 @@ export default function Home() {
       const goal = await createGoal(title); // POST /goals
       setGoals((current) => [goal, ...current]); // newest first, no reload needed
       setTitle("");
+      setAdding(false);
     } catch (error) {
       setSaveError(describe(error));
     } finally {
@@ -71,39 +74,65 @@ export default function Home() {
         <p className="mt-1 text-lg text-zinc-500">get your stuff together</p>
       </header>
 
-      <section aria-labelledby="add-goal-heading" className="flex flex-col gap-3">
-        <h2 id="add-goal-heading" className="text-xl font-semibold">
-          + add primary goal
-        </h2>
-        <form onSubmit={handleSubmit} className="flex max-w-2xl gap-3">
-          <input
-            ref={inputRef}
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            placeholder="e.g. Run a marathon"
-            aria-label="Primary goal title"
-            className="flex-1 rounded-xl border border-zinc-300 bg-white px-4 py-3 text-zinc-900 outline-none focus:border-yellow-500 focus:ring-2 focus:ring-yellow-300"
-          />
-          <button
-            type="submit"
-            disabled={saving}
-            className="rounded-xl bg-zinc-900 px-6 py-3 font-semibold text-white hover:bg-zinc-700 disabled:opacity-50"
-          >
-            {saving ? "Saving…" : "Save"}
-          </button>
-        </form>
-        {saveError && (
-          <p role="alert" className="text-sm text-red-600">
-            {saveError}
-          </p>
-        )}
-      </section>
+      {/* While loading, `goals` is empty, so wait before choosing which to show. */}
+      {loading ? null : goals.length > 0 && !adding ? (
+        <button
+          onClick={() => setAdding(true)}
+          className="self-start rounded-full bg-zinc-900 px-5 py-2 text-sm font-semibold text-white hover:bg-zinc-700"
+        >
+          + New goal
+        </button>
+      ) : (
+        <section aria-labelledby="add-goal-heading" className="flex flex-col gap-3">
+          <h2 id="add-goal-heading" className="text-xl font-semibold">
+            + add primary goal
+          </h2>
+          <form onSubmit={handleSubmit} className="flex max-w-2xl gap-3">
+            <input
+              ref={inputRef}
+              autoFocus={adding}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="e.g. Run a marathon"
+              aria-label="Primary goal title"
+              className="flex-1 rounded-xl border border-zinc-300 bg-white px-4 py-3 text-zinc-900 outline-none focus:border-yellow-500 focus:ring-2 focus:ring-yellow-300"
+            />
+            <button
+              type="submit"
+              disabled={saving}
+              className="rounded-xl bg-zinc-900 px-6 py-3 font-semibold text-white hover:bg-zinc-700 disabled:opacity-50"
+            >
+              {saving ? "Saving…" : "Save"}
+            </button>
+            {adding && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAdding(false);
+                  setSaveError(null);
+                }}
+                className="rounded-xl px-4 py-3 text-zinc-500 hover:text-zinc-900"
+              >
+                Cancel
+              </button>
+            )}
+          </form>
+          {saveError && (
+            <p role="alert" className="text-sm text-red-600">
+              {saveError}
+            </p>
+          )}
+        </section>
+      )}
 
       <section aria-label="Your goals">
         {loading ? (
           <p className="text-zinc-500">Loading your goals…</p>
         ) : loadError ? (
-          <div role="alert" className="flex items-center gap-4 rounded-xl bg-red-50 p-4 text-red-700">
+          <div
+            role="alert"
+            className="flex items-center gap-4 rounded-xl bg-red-50 p-4 text-red-700"
+          >
             <p>{loadError}</p>
             <button
               onClick={() => {

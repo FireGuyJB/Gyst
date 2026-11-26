@@ -16,7 +16,7 @@ export function ColorPicker({ current, onPick, onClose }: ColorPickerProps) {
       role="group"
       aria-label="Pick a color"
       onKeyDown={(event) => event.key === "Escape" && onClose()}
-      className="absolute inset-0 z-10 grid grid-cols-5 content-center gap-2 rounded-3xl bg-white/95 p-3 shadow-lg"
+      className="absolute inset-0 z-10 grid grid-cols-6 content-center gap-2 rounded-3xl bg-white/95 p-3 shadow-lg"
     >
       {(Object.keys(COLORS) as Color[]).map((name, index) => (
         <button

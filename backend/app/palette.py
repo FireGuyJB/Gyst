@@ -8,9 +8,9 @@ import random
 from typing import Literal
 
 PALETTE = (
-    "yellow", "rose", "mint", "blue", "peach", "taupe", "indigo", "pink", "sage",
-    "coral", "apricot", "fern", "jade", "aqua", "periwinkle", "lavender", "lilac",
-    "orchid", "slate", "cloud",
+    # Ordered by hue, the order the frontend's picker shows them in.
+    "yellow", "apricot", "peach", "coral", "rose", "pink", "orchid", "plum", "lavender",
+    "indigo", "periwinkle", "blue", "aqua", "mint", "jade", "fern", "sage", "taupe",
 )  # fmt: skip
 
 # A field typed `Color` only accepts a name from PALETTE (anything else is a 422).
