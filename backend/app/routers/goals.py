@@ -10,7 +10,15 @@ from sqlalchemy import select
 
 from app.db import DbSession
 from app.models import Goal, SupportingGoal
-from app.schemas import GoalCreate, GoalDetail, GoalRead, SupportingGoalRead, SupportingGoalSet
+from app.palette import pick_color
+from app.schemas import (
+    GoalCreate,
+    GoalDetail,
+    GoalRead,
+    GoalUpdate,
+    SupportingGoalRead,
+    SupportingGoalSet,
+)
 
 router = APIRouter(prefix="/goals", tags=["goals"])
 
@@ -38,7 +46,7 @@ def list_goals(db: DbSession) -> list[Goal]:
 @router.post("", response_model=GoalRead, status_code=status.HTTP_201_CREATED)
 def create_goal(goal_in: GoalCreate, db: DbSession) -> Goal:
     """Save a new goal. FastAPI has already validated `goal_in` against GoalCreate."""
-    goal = Goal(title=goal_in.title)
+    goal = Goal(title=goal_in.title, color=pick_color(set()))
     db.add(goal)
     db.commit()  # INSERT INTO goals ...
     db.refresh(goal)  # reload it, to pick up the id and created_at the database set
@@ -49,6 +57,16 @@ def create_goal(goal_in: GoalCreate, db: DbSession) -> Goal:
 def get_goal(goal_id: int, db: DbSession) -> Goal:
     """One goal with its supporting goals, for the 3x3 grid page."""
     return get_goal_or_404(db, goal_id)
+
+
+@router.patch("/{goal_id}", response_model=GoalRead)
+def update_goal(goal_id: int, goal_in: GoalUpdate, db: DbSession) -> Goal:
+    """Change a goal's color."""
+    goal = get_goal_or_404(db, goal_id)
+    goal.color = goal_in.color
+    db.commit()
+    db.refresh(goal)
+    return goal
 
 
 @router.put("/{goal_id}/supporting-goals/{position}", response_model=SupportingGoalRead)
@@ -63,10 +81,14 @@ def set_supporting_goal(
     goal = get_goal_or_404(db, goal_id)
     slot = next((s for s in goal.supporting_goals if s.position == position), None)
     if slot is None:
-        slot = SupportingGoal(position=position, title=slot_in.title)
+        # A new slot gets a color nothing else in this chart is using.
+        taken = {goal.color} | {s.color for s in goal.supporting_goals}
+        slot = SupportingGoal(position=position, title=slot_in.title, color=pick_color(taken))
         goal.supporting_goals.append(slot)
     else:
         slot.title = slot_in.title
+    if slot_in.color is not None:
+        slot.color = slot_in.color
     db.commit()
     db.refresh(slot)
     return slot

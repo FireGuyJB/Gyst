@@ -25,6 +25,7 @@ class Goal(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(String(200))
+    color: Mapped[str] = mapped_column(String(20))  # a name from app/palette.py
     # server_default: the *database* fills this in on INSERT, so every row gets a
     # timestamp even if it's inserted outside our Python code.
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -43,7 +44,7 @@ class SupportingGoal(Base):
     """One of the 8 pillars around a primary goal, e.g. "Build endurance".
 
     `position` is its slot in the 3x3 grid, 0-7 clockwise from the top-left.
-    The slot also decides its color (see frontend/src/lib/colors.ts).
+    Its `color` is a palette name (app/palette.py); its tasks use a muted shade of it.
     """
 
     __tablename__ = "supporting_goals"
@@ -57,6 +58,7 @@ class SupportingGoal(Base):
     goal_id: Mapped[int] = mapped_column(ForeignKey("goals.id"))
     position: Mapped[int]
     title: Mapped[str] = mapped_column(String(200))
+    color: Mapped[str] = mapped_column(String(20))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     goal: Mapped[Goal] = relationship(back_populates="supporting_goals")
