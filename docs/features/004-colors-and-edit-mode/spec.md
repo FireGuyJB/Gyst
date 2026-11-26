@@ -1,6 +1,6 @@
 # 004. Colors and edit mode
 
-- **Status:** In progress
+- **Status:** Done
 - **Requirements:** R1.5, R1.6 (from [requirements.md](../../product/requirements.md))
 - **Branch / PR:** `feature/004-colors-and-edit-mode` / #?
 
@@ -26,20 +26,20 @@ Feedback after 003:
 
 ## Acceptance criteria
 
-- [ ] The primary goal and each supporting goal store a `color`: one of 20
+- [x] The primary goal and each supporting goal store a `color`: one of 20
       palette names (`backend/app/palette.py`, mirrored in
       `frontend/src/lib/colors.ts`).
-- [ ] The API picks a random color on create. A supporting goal's color is
+- [x] The API picks a random color on create. A supporting goal's color is
       different from its primary goal and its siblings.
-- [ ] `PATCH /goals/{id}` changes the primary goal's color.
+- [x] `PATCH /goals/{id}` changes the primary goal's color.
       `PUT /goals/{id}/supporting-goals/{position}` takes an optional `color`;
       leaving it out keeps the current color. Unknown colors get a 422.
-- [ ] Existing data keeps its current look (the migration backfills the old
+- [x] Existing data keeps its current look (the migration backfills the old
       slot colors and yellow).
-- [ ] Tasks show the muted shade of their supporting goal's color.
-- [ ] Naming a slot edits the text right on the tile (no box). Enter or
+- [x] Tasks show the muted shade of their supporting goal's color.
+- [x] Naming a slot edits the text right on the tile (no box). Enter or
       clicking away saves; Escape cancels.
-- [ ] The rename, clear and color buttons only show in edit mode. The **Edit**
+- [x] The rename, clear and color buttons only show in edit mode. The **Edit**
       button works the same on laptop and touch screens.
 
 ## How the layers connect

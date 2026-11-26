@@ -10,7 +10,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { createGoal, describeError, type Goal, listGoals } from "@/lib/api";
-import { PRIMARY_COLOR } from "@/lib/colors";
+import { shades } from "@/lib/colors";
 
 const describe = (error: unknown) =>
   describeError(error, "Your goal needs a title (1–200 characters).");
@@ -120,7 +120,7 @@ export default function Home() {
           <button
             onClick={() => inputRef.current?.focus()}
             aria-label="Add your first primary goal"
-            className={`flex aspect-square w-56 items-center justify-center rounded-3xl ${PRIMARY_COLOR} text-8xl font-light text-white hover:brightness-95`}
+            className={`flex aspect-square w-56 items-center justify-center rounded-3xl ${shades("yellow").tile} text-8xl font-light text-white hover:brightness-95`}
           >
             +
           </button>
@@ -131,7 +131,7 @@ export default function Home() {
                 {/* Each goal opens its 3x3 grid of supporting goals. */}
                 <Link
                   href={`/goals/${goal.id}`}
-                  className={`flex aspect-square items-center justify-center rounded-3xl ${PRIMARY_COLOR} p-5 text-center text-lg font-semibold break-words text-zinc-900 hover:brightness-95`}
+                  className={`flex aspect-square items-center justify-center rounded-3xl ${shades(goal.color).tile} p-5 text-center text-lg font-semibold break-words text-zinc-900 hover:brightness-95`}
                 >
                   {goal.title}
                 </Link>

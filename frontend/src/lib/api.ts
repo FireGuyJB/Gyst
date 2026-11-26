@@ -13,6 +13,7 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000
 export type Goal = {
   id: number;
   title: string;
+  color: string; // a palette name (src/lib/colors.ts)
   created_at: string; // ISO 8601 timestamp in UTC, e.g. "2026-11-24T22:09:40Z"
 };
 
@@ -22,6 +23,7 @@ export type SupportingGoal = {
   goal_id: number;
   position: number; // 0-7, clockwise from the top-left of the grid
   title: string;
+  color: string;
 };
 
 /** A goal with its supporting goals (matches GoalDetail). Empty slots are missing. */
@@ -95,15 +97,27 @@ export function getGoal(id: string | number): Promise<GoalDetail> {
   return request<GoalDetail>(`/goals/${id}`);
 }
 
-/** PUT /goals/{id}/supporting-goals/{position}: fill a slot or rename it. */
+/** PATCH /goals/{id}: change a goal's color. */
+export function updateGoalColor(id: number, color: string): Promise<Goal> {
+  return request<Goal>(`/goals/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ color }),
+  });
+}
+
+/**
+ * PUT /goals/{id}/supporting-goals/{position}: fill a slot, rename it, or
+ * recolor it. Leave `color` out to keep the current one (new slots get a random one).
+ */
 export function setSupportingGoal(
   goalId: number,
   position: number,
   title: string,
+  color?: string,
 ): Promise<SupportingGoal> {
   return request<SupportingGoal>(`/goals/${goalId}/supporting-goals/${position}`, {
     method: "PUT",
-    body: JSON.stringify({ title }),
+    body: JSON.stringify({ title, color }),
   });
 }
 
@@ -142,6 +156,7 @@ export type SupportingGoalDetail = {
   goal_title: string;
   position: number;
   title: string;
+  color: string; // its tasks use the muted shade of this
   tasks: Task[];
 };
 

@@ -18,7 +18,7 @@ import {
   type SupportingGoalDetail,
   type TaskInput,
 } from "@/lib/api";
-import { SLOT_COLORS, SLOT_SOFT_COLORS } from "@/lib/colors";
+import { shades } from "@/lib/colors";
 import { describeSchedule } from "@/lib/schedule";
 
 const describe = (error: unknown) =>
@@ -104,8 +104,9 @@ function TaskGrid() {
     }
   }
 
-  const soft = SLOT_SOFT_COLORS[sg.position];
-  const slots = SLOT_SOFT_COLORS.map((_, position) => {
+  // Tasks use the muted shade of their supporting goal's color.
+  const { tile, soft } = shades(sg.color);
+  const slots = [0, 1, 2, 3, 4, 5, 6, 7].map((position) => {
     const task = sg.tasks.find((t) => t.position === position);
     const isSelected = selected === position;
     return (
@@ -132,7 +133,7 @@ function TaskGrid() {
 
   const center = (
     <div
-      className={`flex h-full w-full items-center justify-center rounded-3xl ${SLOT_COLORS[sg.position]} p-4 text-center text-xl font-bold break-words text-zinc-900`}
+      className={`flex h-full w-full items-center justify-center rounded-3xl ${tile} p-4 text-center text-xl font-bold break-words text-zinc-900`}
     >
       {sg.title}
     </div>

@@ -17,8 +17,12 @@ current version.
 - **The chart is a 3 × 3 grid you drill into, not one big 9 × 9 grid.** The
   center tile is the goal one level up, and the 8 tiles around it are its
   children. This keeps each screen focused and still works when we add phone layouts later.
-- **Color identity.** The primary goal is yellow, and each supporting goal has
-  its own color: rose, mint, blue, peach, taupe, indigo, pink and sage.
+- **Color identity.** Every goal gets a random, muted color from a 20-color
+  palette (starting from Figma's yellow, rose, mint, blue, peach, taupe, indigo,
+  pink and sage), which the user can change in edit mode. Tasks use a muted
+  shade of their supporting goal's color. See feature 004 and ADR 0007.
+- **Edit mode.** An **Edit** button (like an iPhone home screen) shows the
+  rename, color and clear controls; tapping a tile otherwise opens it.
 - **Tiles:** large rounded squares. An empty slot shows a white **+**.
 - **Header:** a bold "GYST" wordmark. The tagline reads "get your *stuff*
   together", with the empty space in the design standing in for the missing
