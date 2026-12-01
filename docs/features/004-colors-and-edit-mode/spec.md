@@ -2,7 +2,7 @@
 
 - **Status:** Done
 - **Requirements:** R1.5, R1.6 (from [requirements.md](../../product/requirements.md))
-- **Branch / PR:** `feature/004-colors-and-edit-mode` / #?
+- **Branch / PR:** `feature/004-colors-and-edit-mode` / #6
 
 ## Problem
 
