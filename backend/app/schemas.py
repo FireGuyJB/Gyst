@@ -20,6 +20,8 @@ from pydantic import (
     model_validator,
 )
 
+from app.palette import Color
+
 # A goal title: surrounding spaces are stripped *first*, then the 1-200 limit is
 # checked. So "   " becomes "" and is rejected as too short.
 GoalTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -39,6 +41,7 @@ class GoalRead(BaseModel):
 
     id: int
     title: str
+    color: str
     created_at: datetime
 
     @field_validator("created_at")
@@ -52,10 +55,18 @@ class GoalRead(BaseModel):
         return value.replace(tzinfo=UTC) if value.tzinfo is None else value
 
 
+class GoalUpdate(BaseModel):
+    """The JSON body for PATCH /goals/{goal_id}."""
+
+    color: Color
+
+
 class SupportingGoalSet(BaseModel):
     """The JSON body for PUT /goals/{goal_id}/supporting-goals/{position}."""
 
     title: GoalTitle = Field(examples=["Build endurance"])
+    # Leave out to keep the current color (or get a random one for a new slot).
+    color: Color | None = None
 
 
 class SupportingGoalRead(BaseModel):
@@ -67,6 +78,7 @@ class SupportingGoalRead(BaseModel):
     goal_id: int
     position: int  # 0-7, clockwise from the top-left of the grid
     title: str
+    color: str
 
 
 class GoalDetail(GoalRead):
@@ -148,6 +160,7 @@ class SupportingGoalDetail(BaseModel):
     id: int
     goal_id: int
     goal_title: str  # for the "back to" link
-    position: int  # decides its color
+    position: int
     title: str
+    color: str  # its tasks show a muted shade of this
     tasks: list[TaskRead]

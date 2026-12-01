@@ -3,6 +3,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from app.palette import PALETTE
+
 
 @pytest.fixture
 def goal_id(client: TestClient) -> int:
@@ -26,7 +28,9 @@ def test_get_supporting_goal_with_no_tasks(client: TestClient, goal_id: int, sg_
     response = client.get(f"/supporting-goals/{sg_id}")
 
     assert response.status_code == 200
-    assert response.json() == {
+    body = response.json()
+    assert body.pop("color") in PALETTE  # random, so checked on its own
+    assert body == {
         "id": sg_id,
         "goal_id": goal_id,
         "goal_title": "Run a marathon",

@@ -69,6 +69,7 @@ def get_supporting_goal(supporting_goal_id: int, db: DbSession) -> SupportingGoa
         goal_title=sg.goal.title,
         position=sg.position,
         title=sg.title,
+        color=sg.color,
         tasks=[to_read(t, schedule) for t in sg.tasks],
     )
 
