@@ -7,9 +7,18 @@ imports this module. After adding or changing a model, run:
     uv run alembic upgrade head
 """
 
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import JSON, CheckConstraint, DateTime, ForeignKey, String, UniqueConstraint, func
+from sqlalchemy import (
+    JSON,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    String,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -81,6 +90,7 @@ class Task(Base):
     - "days":    on `weekdays` (a list like [0, 2, 4] = Mon, Wed, Fri).
     - "weekly":  `times_per_week` times. Gyst picks the days (app/scheduling.py).
     - "per_day": every day, `times_per_day` times (e.g. drink water 8x).
+    - "once":    a one-off. On the checklist every day until it's done (feature 005).
     """
 
     __tablename__ = "tasks"
@@ -103,3 +113,30 @@ class Task(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     supporting_goal: Mapped[SupportingGoal] = relationship(back_populates="tasks")
+    # Every day it was ticked off. Clearing the task deletes these too.
+    completions: Mapped[list["TaskCompletion"]] = relationship(
+        back_populates="task", cascade="all, delete-orphan"
+    )
+
+
+class TaskCompletion(Base):
+    """How many times a task was done on one calendar date (feature 005).
+
+    `count` is 1 for most tasks, up to `times_per_day` for "x per day" tasks.
+    A day with nothing done has no row at all (count 0 means "delete the row").
+    `date` is the user's local date, as the browser sends it.
+    """
+
+    __tablename__ = "task_completions"
+    __table_args__ = (
+        # One row per task per day; ticking again updates `count`.
+        UniqueConstraint("task_id", "date"),
+        CheckConstraint("count >= 1", name="count_positive"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    task_id: Mapped[int] = mapped_column(ForeignKey("tasks.id"))
+    date: Mapped[date] = mapped_column(Date)
+    count: Mapped[int]
+
+    task: Mapped[Task] = relationship(back_populates="completions")

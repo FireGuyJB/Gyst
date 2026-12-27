@@ -1,8 +1,13 @@
 """Tests for a supporting goal's 8 task slots (feature 003)."""
 
+from datetime import date
+
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.orm import Session, sessionmaker
 
+from app.models import TaskCompletion
 from app.palette import PALETTE
 
 
@@ -177,3 +182,27 @@ def test_renaming_supporting_goal_keeps_tasks(client: TestClient, goal_id: int, 
     client.put(f"/goals/{goal_id}/supporting-goals/2", json={"title": "Stamina"})
 
     assert len(client.get(f"/supporting-goals/{sg_id}").json()["tasks"]) == 1
+
+
+def test_once_task_saves_and_has_no_scheduled_days(client: TestClient, sg_id: int):
+    response = set_task(client, sg_id, 0, frequency="once", weekdays=[1], times_per_day=3)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["frequency"] == "once"
+    assert body["scheduled_days"] == []
+    # Fields "once" doesn't use are dropped, like for any other frequency.
+    assert (body["weekdays"], body["times_per_week"], body["times_per_day"]) == ([], None, None)
+
+
+def test_clearing_task_deletes_its_completions(
+    client: TestClient, sg_id: int, db_session_factory: sessionmaker[Session]
+):
+    task_id = set_task(client, sg_id, 0).json()["id"]
+    with db_session_factory() as db:
+        db.add(TaskCompletion(task_id=task_id, date=date(2026, 12, 28), count=1))
+        db.commit()
+
+    assert client.delete(f"/supporting-goals/{sg_id}/tasks/0").status_code == 204
+    with db_session_factory() as db:
+        assert db.scalars(select(TaskCompletion)).all() == []
