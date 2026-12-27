@@ -1,6 +1,10 @@
-"""Tests for the /goals endpoints (feature 001)."""
+"""Tests for the /goals endpoints (feature 001, rename and delete from 007)."""
 
 from fastapi.testclient import TestClient
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, sessionmaker
+
+from app.models import Task
 
 
 def test_list_goals_is_empty_at_first(client: TestClient):
@@ -101,3 +105,72 @@ def test_created_at_is_marked_as_utc(client: TestClient):
     created_at = client.post("/goals", json={"title": "Run a marathon"}).json()["created_at"]
 
     assert created_at.endswith(("Z", "+00:00"))
+
+
+# --- Rename and delete (feature 007) ---
+
+
+def test_rename_goal(client: TestClient):
+    goal = client.post("/goals", json={"title": "Run a marathon"}).json()
+
+    response = client.patch(f"/goals/{goal['id']}", json={"title": "  Run an ultra "})
+
+    assert response.status_code == 200
+    assert response.json()["title"] == "Run an ultra"  # trimmed, like on create
+    assert response.json()["color"] == goal["color"]  # untouched
+    assert client.get(f"/goals/{goal['id']}").json()["title"] == "Run an ultra"
+
+
+def test_patch_color_still_works(client: TestClient):
+    goal = client.post("/goals", json={"title": "Run a marathon"}).json()
+
+    response = client.patch(f"/goals/{goal['id']}", json={"color": "lavender"})
+
+    assert response.status_code == 200
+    assert response.json()["color"] == "lavender"
+    assert response.json()["title"] == "Run a marathon"
+
+
+def test_patch_empty_body_is_422(client: TestClient):
+    # Sending nothing to change is almost certainly a bug in the caller, so say so.
+    goal_id = client.post("/goals", json={"title": "Run a marathon"}).json()["id"]
+
+    assert client.patch(f"/goals/{goal_id}", json={}).status_code == 422
+
+
+def test_patch_blank_title_is_422(client: TestClient):
+    goal_id = client.post("/goals", json={"title": "Run a marathon"}).json()["id"]
+
+    assert client.patch(f"/goals/{goal_id}", json={"title": "   "}).status_code == 422
+    assert client.get(f"/goals/{goal_id}").json()["title"] == "Run a marathon"
+
+
+def test_delete_goal(client: TestClient):
+    goal_id = client.post("/goals", json={"title": "Run a marathon"}).json()["id"]
+
+    response = client.delete(f"/goals/{goal_id}")
+
+    assert response.status_code == 204
+    assert client.get(f"/goals/{goal_id}").status_code == 404
+    assert client.get("/goals").json() == []
+
+
+def test_delete_goal_removes_supporting_goals_and_tasks(
+    client: TestClient, db_session_factory: sessionmaker[Session]
+):
+    goal_id = client.post("/goals", json={"title": "Run a marathon"}).json()["id"]
+    sg_id = client.put(f"/goals/{goal_id}/supporting-goals/0", json={"title": "Endurance"}).json()[
+        "id"
+    ]
+    task = {"title": "Run 5k", "duration_minutes": 30, "frequency": "daily"}
+    client.put(f"/supporting-goals/{sg_id}/tasks/0", json=task)
+
+    client.delete(f"/goals/{goal_id}")
+
+    assert client.get(f"/supporting-goals/{sg_id}").status_code == 404
+    with db_session_factory() as db:
+        assert db.scalar(select(func.count()).select_from(Task)) == 0  # no orphans left
+
+
+def test_delete_missing_goal_is_404(client: TestClient):
+    assert client.delete("/goals/999").status_code == 404
