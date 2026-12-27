@@ -59,3 +59,4 @@ connect"**. CI must pass before merging.
 | [004](004-colors-and-edit-mode/spec.md) | Colors and edit mode: random, changeable palette colors; inline naming; Edit button | Done |
 | [005](005-daily-checklist/spec.md) | Daily checklist and bottom nav: the Today tab, ticks saved by date, weekly progress, one-off tasks | Done |
 | [006](006-presets/spec.md) | Presets: ready-made charts and a task library | Done |
+| [007](007-ui-polish/spec.md) | UI polish: animations, consistent buttons and focus rings; rename and delete the primary goal | Done |

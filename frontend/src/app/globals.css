@@ -24,3 +24,73 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* --- Motion (feature 007) ---
+   Each --animate-* value below becomes a Tailwind class: --animate-fade-in-up
+   gives `animate-fade-in-up`, and so on. Kept short (under 0.3s) so the app
+   never feels slow. */
+@theme {
+  --animate-fade-in: fade-in 200ms ease-out both;
+  --animate-fade-in-up: fade-in-up 300ms ease-out both;
+  --animate-pop: pop 150ms ease-out both;
+  --animate-wiggle: wiggle 300ms ease-in-out infinite alternate;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+  /* Edit mode, like the iPhone home screen. Small enough to read as "movable",
+     not "broken". */
+  @keyframes wiggle {
+    from {
+      transform: rotate(-0.6deg);
+    }
+    to {
+      transform: rotate(0.6deg);
+    }
+  }
+}
+
+/* People who turn on "reduce motion" in their OS settings get no animation at
+   all: everything appears in its final place straight away. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* One look for buttons across the app. `btn-primary` is the main action on a
+   screen (Save, Edit), `btn-secondary` a quieter one next to it (Cancel). */
+@utility btn-primary {
+  @apply rounded-full bg-zinc-900 px-5 py-2 text-sm font-semibold text-white transition hover:bg-zinc-700 active:scale-95 disabled:opacity-40 disabled:active:scale-100;
+}
+@utility btn-secondary {
+  @apply rounded-full px-4 py-2 text-sm font-semibold text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 active:scale-95;
+}
+
+/* A visible focus ring for keyboard users on everything you can tab to.
+   :focus-visible means mouse clicks don't show it, only keyboard focus. */
+@layer base {
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-zinc-900);
+    outline-offset: 2px;
+  }
+}

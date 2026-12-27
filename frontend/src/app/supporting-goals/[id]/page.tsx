@@ -115,7 +115,7 @@ function TaskGrid() {
         onClick={() => setSelected(position)}
         aria-pressed={isSelected}
         aria-label={task ? `Edit task ${task.title}` : `Add task ${position + 1}`}
-        className={`flex h-full w-full flex-col items-center justify-center gap-2 rounded-3xl ${soft} p-3 text-center hover:brightness-95 ${
+        className={`flex h-full w-full flex-col items-center justify-center gap-2 rounded-3xl ${soft} p-3 text-center transition duration-200 ease-out hover:-translate-y-1 hover:shadow-md active:scale-[0.97] hover:brightness-95 ${
           isSelected ? "ring-4 ring-zinc-900" : ""
         }`}
       >
@@ -148,7 +148,7 @@ function TaskGrid() {
       <div className="flex items-start gap-8">
         <Grid center={center} slots={slots} />
         {selected === null ? (
-          <p className="w-96 shrink-0 rounded-3xl border border-dashed border-zinc-300 p-6 text-zinc-500">
+          <p className="w-96 shrink-0 animate-fade-in rounded-3xl border border-dashed border-zinc-300 p-6 text-zinc-500">
             Pick a slot to add a task.
           </p>
         ) : (
@@ -174,12 +174,12 @@ function PageShell({
   back?: { href: string; label: string };
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-10 py-12">
+    <main className="mx-auto flex w-full max-w-7xl flex-1 animate-fade-in flex-col gap-8 px-10 py-12">
       <header className="flex items-end justify-between">
         <Link href="/" className="text-5xl font-black tracking-tight">
           GYST
         </Link>
-        <Link href={back?.href ?? "/"} className="text-zinc-500 hover:text-zinc-900">
+        <Link href={back?.href ?? "/"} className="text-zinc-500 transition-colors hover:text-zinc-900">
           ← {back?.label ?? "All goals"}
         </Link>
       </header>

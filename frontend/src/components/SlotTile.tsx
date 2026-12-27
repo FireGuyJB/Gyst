@@ -78,14 +78,17 @@ export function SlotTile({
     }
   }
 
-  const base = "relative flex h-full w-full items-center justify-center rounded-3xl p-4 text-center";
+  const base = "relative flex h-full w-full items-center justify-center rounded-3xl text-center";
   // The API picks the color when the slot is saved, so until then it's gray.
   const tile = `${base} ${color ? shades(color).tile : "bg-zinc-100"}`;
   const text = "text-lg font-semibold break-words text-zinc-900";
+  // Clickable tiles grow a little on hover and sink when pressed. (Scale, not a
+  // move up: moving would slide the tile out from under a cursor near its edge.)
+  const lift = "transition duration-200 ease-out hover:scale-[1.03] hover:shadow-md active:scale-[0.97]";
 
   if (editing) {
     return (
-      <div className={tile}>
+      <div className={`${tile} p-4`}>
         {/* Styled like the saved title, so typing looks like writing on the tile. */}
         <textarea
           autoFocus
@@ -110,7 +113,7 @@ export function SlotTile({
       <button
         onClick={startEditing}
         aria-label={`Add ${label.toLowerCase()}`}
-        className={`${tile} text-7xl font-light text-zinc-400 hover:brightness-95`}
+        className={`${tile} ${lift} p-4 text-7xl font-light text-zinc-400 hover:brightness-95`}
       >
         +
       </button>
@@ -119,23 +122,26 @@ export function SlotTile({
 
   const content = <span className={text}>{title}</span>;
   return (
-    // In edit mode, a dashed outline shows the tile can be renamed.
-    <div className={`${tile} ${editMode ? "outline-2 outline-offset-2 outline-zinc-900/30 outline-dashed" : ""}`}>
+    // In edit mode, a dashed outline and a gentle wiggle show the tile can be renamed.
+    <div
+      className={`${tile} ${lift} ${editMode ? "animate-wiggle outline-2 outline-offset-2 outline-zinc-900/30 outline-dashed" : ""}`}
+    >
+      {/* The padding is on the link or button, not the tile, so the whole tile is clickable. */}
       {href && !editMode ? (
-        <Link href={href} className="flex h-full w-full items-center justify-center">
+        <Link href={href} className="flex h-full w-full items-center justify-center p-4">
           {content}
         </Link>
       ) : (
         <button
           onClick={startEditing}
           aria-label={`Rename ${title}`}
-          className="flex h-full w-full items-center justify-center"
+          className="flex h-full w-full items-center justify-center p-4"
         >
           {content}
         </button>
       )}
       {editMode && (
-        <div className="absolute top-2 right-2 flex gap-1">
+        <div className="absolute top-2 right-2 flex animate-fade-in gap-1">
           <button
             onClick={() => setPicking(true)}
             aria-label={`Change color of ${title}`}
@@ -162,4 +168,4 @@ export function SlotTile({
 
 /** The small round buttons in a tile's corner. */
 export const badge =
-  "rounded-full bg-white/80 px-2 py-0.5 text-sm text-zinc-800 shadow-sm hover:bg-white";
+  "rounded-full bg-white/80 px-2 py-0.5 text-sm text-zinc-800 shadow-sm transition hover:bg-white active:scale-90";

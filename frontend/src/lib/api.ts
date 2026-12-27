@@ -97,12 +97,20 @@ export function getGoal(id: string | number): Promise<GoalDetail> {
   return request<GoalDetail>(`/goals/${id}`);
 }
 
-/** PATCH /goals/{id}: change a goal's color. */
-export function updateGoalColor(id: number, color: string): Promise<Goal> {
+/** PATCH /goals/{id}: rename a goal, change its color, or both. Leave a field out to keep it. */
+export function updateGoal(
+  id: number,
+  changes: { title?: string; color?: string },
+): Promise<Goal> {
   return request<Goal>(`/goals/${id}`, {
     method: "PATCH",
-    body: JSON.stringify({ color }),
+    body: JSON.stringify(changes),
   });
+}
+
+/** DELETE /goals/{id}: delete a goal along with its supporting goals and tasks. */
+export function deleteGoal(id: number): Promise<void> {
+  return request<void>(`/goals/${id}`, { method: "DELETE" });
 }
 
 /**

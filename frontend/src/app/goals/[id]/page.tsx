@@ -6,8 +6,8 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { type KeyboardEvent, Suspense, useEffect, useState } from "react";
 
 import { ColorPicker } from "@/components/ColorPicker";
 import { Grid } from "@/components/Grid";
@@ -15,13 +15,14 @@ import { badge, SlotTile } from "@/components/SlotTile";
 import {
   ApiError,
   clearSupportingGoal,
+  deleteGoal,
   describeError,
   getGoal,
   type GoalDetail,
   setSupportingGoal,
-  updateGoalColor,
+  updateGoal,
 } from "@/lib/api";
-import { shades } from "@/lib/colors";
+import { type Color, shades } from "@/lib/colors";
 
 const describe = (error: unknown) =>
   describeError(error, "A supporting goal needs a title (1–200 characters).");
@@ -38,13 +39,13 @@ export default function GoalPage() {
 
 function GoalGrid() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const [goal, setGoal] = useState<GoalDetail | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   // Edit mode (like an iPhone home screen): shows rename, color and clear controls.
   const [editMode, setEditMode] = useState(false);
-  const [pickingCenter, setPickingCenter] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -120,12 +121,24 @@ function GoalGrid() {
     }
   }
 
-  async function recolorGoal(color: string) {
-    setPickingCenter(false);
+  // Rename or recolor the primary goal. Resolves true if it saved.
+  async function changeGoal(changes: { title?: string; color?: string }): Promise<boolean> {
     setSaveError(null);
     try {
-      const saved = await updateGoalColor(goal!.id, color); // PATCH
-      setGoal((current) => current && { ...current, color: saved.color });
+      const saved = await updateGoal(goal!.id, changes); // PATCH
+      setGoal((current) => current && { ...current, title: saved.title, color: saved.color });
+      return true;
+    } catch (error) {
+      setSaveError(describeError(error, "Your goal needs a title (1–200 characters)."));
+      return false;
+    }
+  }
+
+  async function removeGoal() {
+    setSaveError(null);
+    try {
+      await deleteGoal(goal!.id); // DELETE
+      router.push("/"); // the goal is gone, so there's nothing left to show here
     } catch (error) {
       setSaveError(describe(error));
     }
@@ -152,28 +165,15 @@ function GoalGrid() {
   });
 
   const center = (
-    <div
-      className={`relative flex h-full w-full items-center justify-center rounded-3xl ${shades(goal.color).tile} p-4 text-center text-xl font-bold break-words text-zinc-900 ring-4 ring-zinc-900/10`}
-    >
-      {goal.title}
-      {editMode && (
-        <button
-          onClick={() => setPickingCenter(true)}
-          aria-label={`Change color of ${goal.title}`}
-          title="Color"
-          className={`${badge} absolute top-2 right-2 font-normal`}
-        >
-          ●
-        </button>
-      )}
-      {pickingCenter && (
-        <ColorPicker
-          current={goal.color}
-          onPick={(color) => void recolorGoal(color)}
-          onClose={() => setPickingCenter(false)}
-        />
-      )}
-    </div>
+    <CenterTile
+      goal={goal}
+      editMode={editMode}
+      onRename={(title) => changeGoal({ title })}
+      onColor={async (color) => {
+        await changeGoal({ color });
+      }}
+      onDelete={removeGoal}
+    />
   );
 
   return (
@@ -181,12 +181,9 @@ function GoalGrid() {
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">+ add supporting goals</h2>
         <button
-          onClick={() => {
-            setEditMode((on) => !on);
-            setPickingCenter(false);
-          }}
+          onClick={() => setEditMode((on) => !on)}
           aria-pressed={editMode}
-          className="rounded-full bg-zinc-900 px-5 py-2 text-sm font-semibold text-white hover:bg-zinc-700"
+          className="btn-primary"
         >
           {editMode ? "Done" : "Edit"}
         </button>
@@ -204,14 +201,131 @@ function GoalGrid() {
   );
 }
 
+type CenterTileProps = {
+  goal: GoalDetail;
+  editMode: boolean;
+  /** Save a new title. Resolves true if it saved (false keeps editing). */
+  onRename: (title: string) => Promise<boolean>;
+  onColor: (color: Color) => Promise<void>;
+  onDelete: () => Promise<void>;
+};
+
+// The primary goal in the middle of the grid. In edit mode it can be renamed
+// (click the title, like a supporting goal), recolored or deleted.
+function CenterTile({ goal, editMode, onRename, onColor, onDelete }: CenterTileProps) {
+  const [renaming, setRenaming] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function save() {
+    if (busy) return;
+    if (draft === goal.title) return setRenaming(false); // nothing changed
+    setBusy(true);
+    const saved = await onRename(draft);
+    setBusy(false);
+    if (saved) setRenaming(false);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter") {
+      event.preventDefault(); // Enter saves instead of adding a new line
+      void save();
+    } else if (event.key === "Escape") {
+      setRenaming(false);
+    }
+  }
+
+  async function remove() {
+    // Cancelling the dialog changes nothing.
+    const sure = window.confirm(
+      `Delete "${goal.title}"? Its supporting goals and tasks will be deleted too.`,
+    );
+    if (!sure) return;
+    setBusy(true);
+    await onDelete();
+    setBusy(false);
+  }
+
+  const text = "text-xl font-bold break-words text-zinc-900";
+  return (
+    <div
+      className={`relative flex h-full w-full items-center justify-center rounded-3xl ${shades(goal.color).tile} p-4 text-center ring-4 ring-zinc-900/10 ${
+        editMode && !renaming ? "animate-wiggle outline-2 outline-offset-2 outline-zinc-900/30 outline-dashed" : ""
+      }`}
+    >
+      {renaming ? (
+        // Styled like the title, so typing looks like writing on the tile.
+        <textarea
+          autoFocus
+          value={draft}
+          disabled={busy}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={handleKeyDown}
+          onBlur={() => void save()}
+          onFocus={(event) => event.target.select()}
+          maxLength={200}
+          rows={1}
+          aria-label="Primary goal title"
+          className={`${text} field-sizing-content max-h-full w-full resize-none bg-transparent text-center outline-none`}
+        />
+      ) : editMode ? (
+        <button
+          onClick={() => {
+            setDraft(goal.title);
+            setRenaming(true);
+          }}
+          aria-label={`Rename ${goal.title}`}
+          className={`${text} flex h-full w-full items-center justify-center`}
+        >
+          {goal.title}
+        </button>
+      ) : (
+        <span className={text}>{goal.title}</span>
+      )}
+      {editMode && !renaming && (
+        <div className="absolute top-2 right-2 flex animate-fade-in gap-1">
+          <button
+            onClick={() => setPicking(true)}
+            aria-label={`Change color of ${goal.title}`}
+            title="Color"
+            className={badge}
+          >
+            ●
+          </button>
+          <button
+            onClick={() => void remove()}
+            disabled={busy}
+            aria-label={`Delete ${goal.title}`}
+            title="Delete goal"
+            className={badge}
+          >
+            ✕
+          </button>
+        </div>
+      )}
+      {editMode && picking && (
+        <ColorPicker
+          current={goal.color}
+          onPick={(color) => {
+            setPicking(false);
+            if (color !== goal.color) void onColor(color);
+          }}
+          onClose={() => setPicking(false)}
+        />
+      )}
+    </div>
+  );
+}
+
 function PageShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-10 py-12">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 animate-fade-in flex-col gap-8 px-10 py-12">
       <header className="flex items-end justify-between">
         <Link href="/" className="text-5xl font-black tracking-tight">
           GYST
         </Link>
-        <Link href="/" className="text-zinc-500 hover:text-zinc-900">
+        <Link href="/" className="text-zinc-500 transition-colors hover:text-zinc-900">
           ← All goals
         </Link>
       </header>

@@ -56,9 +56,17 @@ class GoalRead(BaseModel):
 
 
 class GoalUpdate(BaseModel):
-    """The JSON body for PATCH /goals/{goal_id}."""
+    """The JSON body for PATCH /goals/{goal_id}: send the fields to change."""
 
-    color: Color
+    title: GoalTitle | None = Field(default=None, examples=["Run an ultra"])
+    color: Color | None = None
+
+    @model_validator(mode="after")
+    def check_something_to_change(self) -> Self:
+        """An empty body is a caller bug, so reject it rather than quietly do nothing."""
+        if self.title is None and self.color is None:
+            raise ValueError("send a title, a color, or both")
+        return self
 
 
 class SupportingGoalSet(BaseModel):

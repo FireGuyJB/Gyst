@@ -90,7 +90,7 @@ export function TaskPanel({ task, slotNumber, onSave, onClear, onClose }: TaskPa
   }
 
   const chip = (selected: boolean) =>
-    `rounded-full border px-3 py-1 text-sm ${
+    `rounded-full border px-3 py-1 text-sm transition ${
       selected
         ? "border-zinc-900 bg-zinc-900 text-white"
         : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-500"
@@ -100,7 +100,7 @@ export function TaskPanel({ task, slotNumber, onSave, onClear, onClose }: TaskPa
     <form
       onSubmit={handleSubmit}
       aria-label={`Task ${slotNumber}`}
-      className="flex w-96 shrink-0 flex-col gap-5 rounded-3xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-sm"
+      className="flex w-96 shrink-0 animate-pop flex-col gap-5 rounded-3xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-sm"
     >
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">{task ? "Edit task" : `New task (slot ${slotNumber})`}</h2>
@@ -108,7 +108,7 @@ export function TaskPanel({ task, slotNumber, onSave, onClear, onClose }: TaskPa
           type="button"
           onClick={onClose}
           aria-label="Close panel"
-          className="text-zinc-500 hover:text-zinc-900"
+          className="rounded-full px-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900"
         >
           ✕
         </button>
@@ -182,7 +182,7 @@ export function TaskPanel({ task, slotNumber, onSave, onClear, onClose }: TaskPa
                 aria-pressed={weekdays.includes(day)}
                 aria-label={name}
                 onClick={() => toggleDay(day)}
-                className={`h-9 w-9 rounded-full text-sm ${
+                className={`h-9 w-9 rounded-full text-sm transition ${
                   weekdays.includes(day) ? "bg-zinc-900 text-white" : "bg-zinc-100 hover:bg-zinc-200"
                 }`}
               >
@@ -244,7 +244,7 @@ export function TaskPanel({ task, slotNumber, onSave, onClear, onClose }: TaskPa
         <button
           type="submit"
           disabled={!canSave}
-          className="rounded-xl bg-zinc-900 px-5 py-2 font-semibold text-white hover:bg-zinc-700 disabled:opacity-40"
+          className="btn-primary"
         >
           {saving ? "Saving…" : "Save task"}
         </button>

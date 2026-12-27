@@ -61,12 +61,24 @@ def get_goal(goal_id: int, db: DbSession) -> Goal:
 
 @router.patch("/{goal_id}", response_model=GoalRead)
 def update_goal(goal_id: int, goal_in: GoalUpdate, db: DbSession) -> Goal:
-    """Change a goal's color."""
+    """Rename a goal, change its color, or both. Fields left out stay as they are."""
     goal = get_goal_or_404(db, goal_id)
-    goal.color = goal_in.color
+    if goal_in.title is not None:
+        goal.title = goal_in.title
+    if goal_in.color is not None:
+        goal.color = goal_in.color
     db.commit()
     db.refresh(goal)
     return goal
+
+
+@router.delete("/{goal_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_goal(goal_id: int, db: DbSession) -> Response:
+    """Delete a goal. Its supporting goals and their tasks go too (ORM cascades)."""
+    goal = get_goal_or_404(db, goal_id)
+    db.delete(goal)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.put("/{goal_id}/supporting-goals/{position}", response_model=SupportingGoalRead)
