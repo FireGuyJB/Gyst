@@ -8,7 +8,7 @@ FastAPI uses these to validate incoming JSON (bad input gets a 422 before our
 code runs) and to build the interactive docs at /docs.
 """
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Literal, Self
 
 from pydantic import (
@@ -164,3 +164,64 @@ class SupportingGoalDetail(BaseModel):
     title: str
     color: str  # its tasks show a muted shade of this
     tasks: list[TaskRead]
+
+
+# --- Daily checklist (feature 005) ---
+
+
+class ChecklistItem(BaseModel):
+    """One task on a day's checklist."""
+
+    task_id: int
+    title: str
+    duration_minutes: int
+    frequency: Frequency
+    done: int  # times done that day, never more than `target`
+    target: int  # times to do it that day: times_per_day for "per_day", else 1
+    supporting_goal_id: int
+    supporting_goal_title: str
+    color: str  # the supporting goal's palette color
+    goal_id: int
+    goal_title: str
+
+
+class SupportingGoalProgress(BaseModel):
+    """This week's done / total task occurrences for one supporting goal."""
+
+    id: int
+    title: str
+    color: str
+    done: int
+    total: int
+
+
+class GoalProgress(BaseModel):
+    """This week's progress for a primary goal: the sum of its supporting goals."""
+
+    goal_id: int
+    title: str
+    color: str
+    done: int
+    total: int
+    supporting_goals: list[SupportingGoalProgress]
+
+
+class ChecklistRead(BaseModel):
+    """GET /checklist: a day's tasks plus this week's progress."""
+
+    date: date
+    items: list[ChecklistItem]
+    progress: list[GoalProgress]
+
+
+class CompletionSet(BaseModel):
+    """The JSON body for PUT /tasks/{task_id}/completions/{date}."""
+
+    # How many times it's done that day. 0 un-ticks it.
+    count: int = Field(ge=0, examples=[1])
+
+
+class CompletionRead(BaseModel):
+    task_id: int
+    date: date
+    count: int
