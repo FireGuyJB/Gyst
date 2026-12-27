@@ -2,7 +2,7 @@
 
 - **Status:** Done
 - **Requirements:** R1.1, R1.5 (from [requirements.md](../../product/requirements.md))
-- **Branch / PR:** `feature/007-ui-polish` / #?
+- **Branch / PR:** `feature/007-ui-polish` / #8
 - **Design:** [2026-12-27 design](../../superpowers/specs/2026-12-27-checklist-presets-polish-design.md) (section 007)
 
 ## Problem
