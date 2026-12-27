@@ -2,7 +2,7 @@
 
 - **Status:** Done
 - **Requirements:** R2.1, R2.2, R2.3, R3.3 (from [requirements.md](../../product/requirements.md))
-- **Branch / PR:** `feature/005-daily-checklist` / #?
+- **Branch / PR:** `feature/005-daily-checklist` / #9
 - **Design:** [2026-12-27 design](../../superpowers/specs/2026-12-27-checklist-presets-polish-design.md) (section 005)
 
 ## Problem
