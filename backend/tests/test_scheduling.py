@@ -1,6 +1,6 @@
 """Tests for the weekly scheduler (feature 003). Weekdays: Monday = 0 ... Sunday = 6."""
 
-from app.scheduling import Occurrence, schedule_week
+from app.scheduling import Occurrence, day_target, schedule_rest_of_week, schedule_week
 
 ALL_DAYS = [0, 1, 2, 3, 4, 5, 6]
 
@@ -90,3 +90,57 @@ def test_schedule_week_ignores_once_tasks_for_load():
     # A long one-off task adds no load, so the weekly task still lands on Monday.
     tasks = [task(1, "once", 60), task(2, "weekly", times_per_week=1)]
     assert schedule_week(tasks) == {1: [], 2: [0]}
+
+
+# schedule_rest_of_week (feature 005): weekly tasks already done this week stay
+# put; only the remaining times are placed, on today or later.
+
+
+def test_done_monday_stays_after_rebalance():
+    # A heavy Monday task would push the weekly task off Monday (to Tue + Fri)...
+    tasks = [task(1, "weekly", times_per_week=2), task(2, "days", 60, weekdays=[0])]
+    assert schedule_week(tasks)[1] == [1, 4]
+    # ...but it was already done on Monday, so Monday stays.
+    days = schedule_rest_of_week(tasks, {1: {0}}, today=2)[1]
+    assert days[0] == 0
+    assert len(days) == 2 and 2 <= days[1] <= 6
+
+
+def test_done_all_times_shows_no_more():
+    tasks = [task(1, "weekly", times_per_week=2)]
+    assert schedule_rest_of_week(tasks, {1: {0, 1}}, today=3) == {1: [0, 1]}
+
+
+def test_missed_occurrences_dropped_not_piled():
+    # 3 a week, nothing done, and it's Sunday: only Sunday is left.
+    tasks = [task(1, "weekly", times_per_week=3)]
+    assert schedule_rest_of_week(tasks, {}, today=6) == {1: [6]}
+
+
+def test_new_task_mid_week_only_uses_today_or_later():
+    days = schedule_rest_of_week([task(1, "weekly", times_per_week=2)], {}, today=4)[1]
+    assert len(days) == 2 and all(4 <= d <= 6 for d in days)
+
+
+def test_done_days_of_other_weekly_tasks_count_as_load():
+    # Task 1 (longer, placed first) should avoid Tuesday, where task 2 was already done.
+    tasks = [task(1, "weekly", 30, times_per_week=1), task(2, "weekly", 15, times_per_week=1)]
+    assert schedule_rest_of_week(tasks, {2: {1}}, today=1) == {1: [2], 2: [1]}
+
+
+def test_matches_schedule_week_on_monday_with_nothing_done():
+    tasks = [
+        task(1, "daily"),
+        task(2, "days", 45, weekdays=[1, 3]),
+        task(3, "per_day", times_per_day=4),
+        task(4, "weekly", 30, times_per_week=3),
+        task(5, "weekly", times_per_week=2),
+        task(6, "once", 60),
+    ]
+    assert schedule_rest_of_week(tasks, {}, today=0) == schedule_week(tasks)
+
+
+def test_day_target():
+    assert day_target(task(1, "per_day", times_per_day=8)) == 8
+    for frequency in ["daily", "days", "weekly", "once"]:
+        assert day_target(task(1, frequency)) == 1
