@@ -179,3 +179,30 @@ export function clearTask(supportingGoalId: number, position: number): Promise<v
     method: "DELETE",
   });
 }
+
+// --- Presets: ready-made charts and the task library (feature 006) ---
+
+/** A ready-made chart in the picker (matches PresetSummary). */
+export type PresetSummary = {
+  slug: string; // the id to create it with
+  title: string;
+  description: string;
+};
+
+/** A common task to fill the task form with (matches LibraryTaskRead). */
+export type LibraryTask = TaskInput & { category: string };
+
+/** GET /presets: the ready-made charts (without their tasks). */
+export function listPresets(): Promise<PresetSummary[]> {
+  return request<PresetSummary[]>("/presets");
+}
+
+/** POST /presets/{slug}/goals: create a full goal (8 x 8 tasks) from a chart. */
+export function createGoalFromPreset(slug: string): Promise<Goal> {
+  return request<Goal>(`/presets/${slug}/goals`, { method: "POST" });
+}
+
+/** GET /task-library: common tasks, each with a category. */
+export function getTaskLibrary(): Promise<LibraryTask[]> {
+  return request<LibraryTask[]>("/task-library");
+}
