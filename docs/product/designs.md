@@ -24,6 +24,11 @@ current version.
   feature 004 and ADR 0007.
 - **Edit mode.** An **Edit** button (like an iPhone home screen) shows the
   rename, color and clear controls; tapping a tile otherwise opens it.
+- **Motion.** Short and quiet (under 0.3s): tiles lift on hover and sink when
+  pressed, pages and grids fade in (grid tiles one after another), the color
+  picker and task panel pop open, and tiles gently wiggle in edit mode. All of
+  it is off when the OS "reduce motion" setting is on. CSS only, in
+  `frontend/src/app/globals.css` (feature 007).
 - **Tiles:** large rounded squares. An empty slot shows a white **+**.
 - **Header:** a bold "GYST" wordmark. The tagline reads "get your *stuff*
   together", with the empty space in the design standing in for the missing

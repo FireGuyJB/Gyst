@@ -69,7 +69,7 @@ Every feature follows this same path, built **bottom-up**: model + migration
 
 - The three layers are **connected** (feature [001](../features/001-walking-skeleton/spec.md)).
 - API routes: `GET /health`, `GET /goals` (newest first), `POST /goals`,
-  `GET /goals/{id}`, `PUT`/`DELETE /goals/{id}/supporting-goals/{position}`,
+  `GET`/`PATCH`/`DELETE /goals/{id}`, `PUT`/`DELETE /goals/{id}/supporting-goals/{position}`,
   `GET /supporting-goals/{id}`, and `PUT`/`DELETE /supporting-goals/{id}/tasks/{position}`.
 - Tables: `goals`, `supporting_goals`, `tasks` (see [database.md](database.md)).
 - `backend/app/scheduling.py` works out which days each task lands on this

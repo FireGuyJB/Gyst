@@ -57,3 +57,4 @@ connect"**. CI must pass before merging.
 | [002](002-supporting-goals/spec.md) | Supporting goals: the 3×3 grid around a primary goal | Done |
 | [003](003-tasks/spec.md) | Tasks: creation, duration and scheduling (auto-placed weekly tasks) | Done |
 | [004](004-colors-and-edit-mode/spec.md) | Colors and edit mode: random, changeable palette colors; inline naming; Edit button | Done |
+| [007](007-ui-polish/spec.md) | UI polish: animations, consistent buttons and focus rings; rename and delete the primary goal | Done |
