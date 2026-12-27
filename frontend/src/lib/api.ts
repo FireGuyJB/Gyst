@@ -127,7 +127,7 @@ export function clearSupportingGoal(goalId: number, position: number): Promise<v
 }
 
 /** How often a task happens (matches Frequency in backend/app/schemas.py). */
-export type Frequency = "daily" | "days" | "weekly" | "per_day";
+export type Frequency = "daily" | "days" | "weekly" | "per_day" | "once";
 
 /** What you send to save a task (matches TaskSet). Weekdays: Monday = 0. */
 export type TaskInput = {
@@ -177,5 +177,61 @@ export function setTask(supportingGoalId: number, position: number, task: TaskIn
 export function clearTask(supportingGoalId: number, position: number): Promise<void> {
   return request<void>(`/supporting-goals/${supportingGoalId}/tasks/${position}`, {
     method: "DELETE",
+  });
+}
+
+// --- Daily checklist (feature 005) ---
+
+/** One task on a day's checklist (matches ChecklistItem in backend/app/schemas.py). */
+export type ChecklistItem = {
+  task_id: number;
+  title: string;
+  duration_minutes: number;
+  frequency: Frequency;
+  done: number; // times done that day, never more than `target`
+  target: number; // times to do it that day: times_per_day for "per_day", else 1
+  supporting_goal_id: number;
+  supporting_goal_title: string;
+  color: string; // the supporting goal's color
+  goal_id: number;
+  goal_title: string;
+};
+
+/** This week's done / total for one supporting goal (matches SupportingGoalProgress). */
+export type SupportingGoalProgress = {
+  id: number;
+  title: string;
+  color: string;
+  done: number;
+  total: number;
+};
+
+/** This week's progress for a primary goal (matches GoalProgress). */
+export type GoalProgress = {
+  goal_id: number;
+  title: string;
+  color: string;
+  done: number;
+  total: number;
+  supporting_goals: SupportingGoalProgress[];
+};
+
+/** A day's checklist and this week's progress (matches ChecklistRead). */
+export type Checklist = {
+  date: string; // "YYYY-MM-DD"
+  items: ChecklistItem[];
+  progress: GoalProgress[];
+};
+
+/** GET /checklist?date=YYYY-MM-DD: the tasks on that day, from every goal. */
+export function getChecklist(date: string): Promise<Checklist> {
+  return request<Checklist>(`/checklist?date=${date}`);
+}
+
+/** PUT /tasks/{id}/completions/{date}: how many times a task was done that day (0 un-ticks it). */
+export async function setCompletion(taskId: number, date: string, count: number): Promise<void> {
+  await request(`/tasks/${taskId}/completions/${date}`, {
+    method: "PUT",
+    body: JSON.stringify({ count }),
   });
 }

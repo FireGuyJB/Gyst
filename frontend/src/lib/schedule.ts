@@ -14,6 +14,7 @@ export function describeSchedule(task: TaskInput | Task): string {
     days: dayNames(task.weekdays),
     weekly: `${task.times_per_week}× / week`,
     per_day: `${task.times_per_day}× / day`,
+    once: "One-off",
   }[task.frequency];
   return `${task.duration_minutes} min · ${often}`;
 }
