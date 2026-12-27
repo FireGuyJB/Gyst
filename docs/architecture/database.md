@@ -21,7 +21,8 @@ Files:
 |---|---|---|---|
 | `goals` | `Goal` | `id` (PK), `title` (up to 200 chars), `color` (a palette name, [ADR 0007](../decisions/0007-stored-palette-colors.md)), `created_at` (set by the database) | [001](../features/001-walking-skeleton/spec.md) |
 | `supporting_goals` | `SupportingGoal` | `id`, `goal_id` (→ `goals`), `position` (0–7, its slot in the grid), `title`, `color` (a palette name, [ADR 0007](../decisions/0007-stored-palette-colors.md)), `created_at`. Unique on (`goal_id`, `position`), so each slot holds one. Deleted with its goal. | [002](../features/002-supporting-goals/spec.md) |
-| `tasks` | `Task` | `id`, `supporting_goal_id` (→ `supporting_goals`), `position` (0–7), `title`, `description`, `duration_minutes`, `frequency` (`daily`/`days`/`weekly`/`per_day`), `weekdays` (JSON list, Monday = 0), `times_per_week`, `times_per_day`, `created_at`. Unique on (`supporting_goal_id`, `position`). Deleted with its supporting goal. Weekly days aren't stored ([ADR 0006](../decisions/0006-weekly-tasks-scheduled-live.md)). | [003](../features/003-tasks/spec.md) |
+| `tasks` | `Task` | `id`, `supporting_goal_id` (→ `supporting_goals`), `position` (0–7), `title`, `description`, `duration_minutes`, `frequency` (`daily`/`days`/`weekly`/`per_day`/`once`), `weekdays` (JSON list, Monday = 0), `times_per_week`, `times_per_day`, `created_at`. Unique on (`supporting_goal_id`, `position`). Deleted with its supporting goal. Weekly days aren't stored ([ADR 0006](../decisions/0006-weekly-tasks-scheduled-live.md)). | [003](../features/003-tasks/spec.md) |
+| `task_completions` | `TaskCompletion` | `id`, `task_id` (→ `tasks`), `date` (the user's local calendar date), `count` (times done that day, ≥ 1; 1 for most tasks, up to `times_per_day`). Unique on (`task_id`, `date`). No row means not done. Deleted with its task. | [005](../features/005-daily-checklist/spec.md) |
 
 ## Adding or changing a table (the workflow)
 
