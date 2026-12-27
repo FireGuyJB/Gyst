@@ -2,7 +2,7 @@
 
 - **Status:** Done
 - **Requirements:** R4.1, R4.2 (from [requirements.md](../../product/requirements.md))
-- **Branch / PR:** `feature/006-presets`
+- **Branch / PR:** `feature/006-presets` / #7
 - **Design:** [2026-12-27 design](../../superpowers/specs/2026-12-27-checklist-presets-polish-design.md) (section 006)
 
 ## Problem
