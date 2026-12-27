@@ -34,3 +34,6 @@ __pycache__/
 
 # Playwright browser-testing scratch files
 .playwright-mcp/
+
+# --- Parallel agent worktrees ---
+/.worktrees/
