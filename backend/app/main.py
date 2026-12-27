@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import checklist, goals, supporting_goals
+from app.routers import checklist, goals, presets, supporting_goals
 
 app = FastAPI(title="Gyst API", version="0.1.0")
 
@@ -20,6 +20,7 @@ app.add_middleware(
 app.include_router(goals.router)
 app.include_router(supporting_goals.router)
 app.include_router(checklist.router)
+app.include_router(presets.router)
 
 
 @app.get("/health")

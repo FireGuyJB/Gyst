@@ -71,7 +71,8 @@ Every feature follows this same path, built **bottom-up**: model + migration
 - API routes: `GET /health`, `GET /goals` (newest first), `POST /goals`,
   `GET /goals/{id}`, `PUT`/`DELETE /goals/{id}/supporting-goals/{position}`,
   `GET /supporting-goals/{id}`, `PUT`/`DELETE /supporting-goals/{id}/tasks/{position}`,
-  `GET /checklist?date=YYYY-MM-DD`, and `PUT /tasks/{id}/completions/{date}`.
+  `GET /checklist?date=YYYY-MM-DD`, `PUT /tasks/{id}/completions/{date}`,
+  `GET /presets`, `POST /presets/{slug}/goals` and `GET /task-library`.
 - Tables: `goals`, `supporting_goals`, `tasks`, `task_completions` (see [database.md](database.md)).
 - `backend/app/scheduling.py` works out which days each task lands on this
   week, putting "× per week" tasks on the lightest days. It runs on every
@@ -84,8 +85,12 @@ Every feature follows this same path, built **bottom-up**: model + migration
 - Clicking a supporting goal opens `/supporting-goals/{id}`: the same grid
   one level down, with a side panel (`TaskPanel`) for each task's time, how
   often and notes (feature [003](../features/003-tasks/spec.md)).
+- `backend/app/presets.py` holds the ready-made charts and the task library as
+  plain Python data (no table), built from `TaskSet` so every preset task is
+  validated. Creating a chart copies it into ordinary rows (feature
+  [006](../features/006-presets/spec.md)).
 - Shared UI pieces live in `frontend/src/components/` (`Grid`, `SlotTile`,
-  `TaskPanel`, `BottomNav`).
+  `TaskPanel`, `BottomNav`, and `PresetPicker` / `TaskLibrary` for presets).
 - A bottom nav bar (Goals, Today) is on every page. `/today` lists the day's
   tasks from every goal, saves ticks by date, and shows this week's progress
   (feature [005](../features/005-daily-checklist/spec.md)).

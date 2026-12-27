@@ -30,6 +30,13 @@ reference it (e.g. "implements R2.1"). Status: `planned` → `in progress` → `
 | R3.2 | A calendar view shows what's scheduled for each day/week. | planned (calendar dropped for now) |
 | R3.3 | A "today" view shows the day's tasks to check off. | done ([005](../features/005-daily-checklist/spec.md): the Today tab) |
 
+## R4. Presets
+
+| ID | Requirement | Status |
+|---|---|---|
+| R4.1 | Ready-made charts: pick one to create a full goal (8 supporting goals, 64 tasks), editable like any other. | done (006) |
+| R4.2 | A task library of common tasks that fills in the task form. | done (006) |
+
 ## Non-functional
 
 | ID | Requirement | Status |

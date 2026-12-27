@@ -225,3 +225,20 @@ class CompletionRead(BaseModel):
     task_id: int
     date: date
     count: int
+
+
+class PresetSummary(BaseModel):
+    """A ready-made chart in the list (GET /presets). Its 64 tasks aren't sent."""
+
+    slug: str  # use it in POST /presets/{slug}/goals
+    title: str
+    description: str
+
+
+class LibraryTaskRead(TaskSet):
+    """A task from the library (GET /task-library): a TaskSet plus its category.
+
+    Built on TaskSet so the frontend can drop it straight into the task form.
+    """
+
+    category: str

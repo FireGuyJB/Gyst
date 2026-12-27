@@ -7,7 +7,8 @@
 
 import { type FormEvent, useState } from "react";
 
-import type { Frequency, Task, TaskInput } from "@/lib/api";
+import { TaskLibrary } from "@/components/TaskLibrary";
+import type { Frequency, LibraryTask, Task, TaskInput } from "@/lib/api";
 import { dayNames, WEEKDAYS } from "@/lib/schedule";
 
 const DURATION_PRESETS = [5, 15, 30, 60];
@@ -51,6 +52,18 @@ export function TaskPanel({ task, slotNumber, onSave, onClear, onClose }: TaskPa
     setWeekdays((current) =>
       current.includes(day) ? current.filter((d) => d !== day) : [...current, day].sort(),
     );
+  }
+
+  // Copy a library task into the form. It's only saved when the user hits Save.
+  function fillFromLibrary(entry: LibraryTask) {
+    setTitle(entry.title);
+    setDescription(entry.description);
+    setDuration(entry.duration_minutes);
+    setFrequency(entry.frequency);
+    setWeekdays(entry.weekdays);
+    // Keep the current numbers when this frequency doesn't use them (they're null).
+    if (entry.times_per_week !== null) setTimesPerWeek(entry.times_per_week);
+    if (entry.times_per_day !== null) setTimesPerDay(entry.times_per_day);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -100,6 +113,8 @@ export function TaskPanel({ task, slotNumber, onSave, onClear, onClose }: TaskPa
           ✕
         </button>
       </div>
+
+      <TaskLibrary onPick={fillFromLibrary} />
 
       <label className="flex flex-col gap-1 text-sm font-medium">
         Title
