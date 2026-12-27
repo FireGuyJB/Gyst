@@ -18,6 +18,7 @@ const FREQUENCIES: { value: Frequency; label: string }[] = [
   { value: "days", label: "Specific days" },
   { value: "weekly", label: "× per week" },
   { value: "per_day", label: "× per day" },
+  { value: "once", label: "One-off" }, // on the checklist every day until done
 ];
 
 type TaskPanelProps = {

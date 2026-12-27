@@ -26,18 +26,18 @@ def this_weeks_schedule(db: DbSession) -> dict[int, list[int]]:
     """Every task's weekdays this week. Uses *all* tasks, since a day is shared."""
     # shortcut: reschedules every task on each request; fine for one user, revisit with accounts.
     tasks = db.scalars(select(Task)).all()
-    return schedule_week(
-        [
-            Occurrence(
-                id=t.id,
-                frequency=t.frequency,
-                duration_minutes=t.duration_minutes,
-                weekdays=t.weekdays,
-                times_per_week=t.times_per_week,
-                times_per_day=t.times_per_day,
-            )
-            for t in tasks
-        ]
+    return schedule_week([to_occurrence(t) for t in tasks])
+
+
+def to_occurrence(t: Task) -> Occurrence:
+    """The parts of a Task row the scheduler needs (app/scheduling.py)."""
+    return Occurrence(
+        id=t.id,
+        frequency=t.frequency,
+        duration_minutes=t.duration_minutes,
+        weekdays=t.weekdays,
+        times_per_week=t.times_per_week,
+        times_per_day=t.times_per_day,
     )
 
 

@@ -18,17 +18,17 @@ reference it (e.g. "implements R2.1"). Status: `planned` → `in progress` → `
 
 | ID | Requirement | Status |
 |---|---|---|
-| R2.1 | Tasks appear in a checklist the user can mark done or not done. Each task shows the muted shade of its supporting goal's color, so you can tell which goal it's for. | planned |
-| R2.2 | Tasks can be one-off or **recurring** (e.g. daily, specific weekdays) to build routines. | in progress (routines in 003: every day, specific days, × per week auto-placed, × per day; one-off tasks come with the checklist) |
-| R2.3 | The checklist shows progress per supporting goal and for the primary goal. | planned |
+| R2.1 | Tasks appear in a checklist the user can mark done or not done. Each task shows the muted shade of its supporting goal's color, so you can tell which goal it's for. | done ([005](../features/005-daily-checklist/spec.md)) |
+| R2.2 | Tasks can be one-off or **recurring** (e.g. daily, specific weekdays) to build routines. | done (routines in 003: every day, specific days, × per week auto-placed, × per day; one-off tasks in [005](../features/005-daily-checklist/spec.md)) |
+| R2.3 | The checklist shows progress per supporting goal and for the primary goal. | done ([005](../features/005-daily-checklist/spec.md), for the current week) |
 
 ## R3. Calendar
 
 | ID | Requirement | Status |
 |---|---|---|
-| R3.1 | Tasks can be scheduled on dates (and, for recurring tasks, on a pattern). | planned |
-| R3.2 | A calendar view shows what's scheduled for each day/week. | planned |
-| R3.3 | A "today" view shows the day's tasks to check off. | planned |
+| R3.1 | Tasks can be scheduled on dates (and, for recurring tasks, on a pattern). | planned (calendar dropped for now; weekday patterns exist since 003) |
+| R3.2 | A calendar view shows what's scheduled for each day/week. | planned (calendar dropped for now) |
+| R3.3 | A "today" view shows the day's tasks to check off. | done ([005](../features/005-daily-checklist/spec.md): the Today tab) |
 
 ## R4. Presets
 
@@ -52,4 +52,4 @@ reference it (e.g. "implements R2.1"). Status: `planned` → `in progress` → `
 - **Multiple goals:** can a user have more than one primary goal at a time?
 - **Recurrence rules:** how flexible (daily/weekly only, or "every 3 days")?
 - **Partially filled charts:** can a user start using the checklist before all 64 tasks are filled? (Likely yes.)
-- **Checklist & calendar screens** aren't designed yet (the bottom button on `StandardMid9Light` may lead to them).
+- **Calendar screen** isn't designed yet. The checklist is the Today tab in the bottom nav (005).
