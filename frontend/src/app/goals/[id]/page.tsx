@@ -183,7 +183,7 @@ function GoalGrid() {
         <button
           onClick={() => setEditMode((on) => !on)}
           aria-pressed={editMode}
-          className="rounded-full bg-zinc-900 px-5 py-2 text-sm font-semibold text-white hover:bg-zinc-700"
+          className="btn-primary"
         >
           {editMode ? "Done" : "Edit"}
         </button>
@@ -251,7 +251,7 @@ function CenterTile({ goal, editMode, onRename, onColor, onDelete }: CenterTileP
   return (
     <div
       className={`relative flex h-full w-full items-center justify-center rounded-3xl ${shades(goal.color).tile} p-4 text-center ring-4 ring-zinc-900/10 ${
-        editMode && !renaming ? "outline-2 outline-offset-2 outline-zinc-900/30 outline-dashed" : ""
+        editMode && !renaming ? "animate-wiggle outline-2 outline-offset-2 outline-zinc-900/30 outline-dashed" : ""
       }`}
     >
       {renaming ? (
@@ -284,7 +284,7 @@ function CenterTile({ goal, editMode, onRename, onColor, onDelete }: CenterTileP
         <span className={text}>{goal.title}</span>
       )}
       {editMode && !renaming && (
-        <div className="absolute top-2 right-2 flex gap-1">
+        <div className="absolute top-2 right-2 flex animate-fade-in gap-1">
           <button
             onClick={() => setPicking(true)}
             aria-label={`Change color of ${goal.title}`}
@@ -320,12 +320,12 @@ function CenterTile({ goal, editMode, onRename, onColor, onDelete }: CenterTileP
 
 function PageShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-10 py-12">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 animate-fade-in flex-col gap-8 px-10 py-12">
       <header className="flex items-end justify-between">
         <Link href="/" className="text-5xl font-black tracking-tight">
           GYST
         </Link>
-        <Link href="/" className="text-zinc-500 hover:text-zinc-900">
+        <Link href="/" className="text-zinc-500 transition-colors hover:text-zinc-900">
           ← All goals
         </Link>
       </header>

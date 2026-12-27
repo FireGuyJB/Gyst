@@ -82,6 +82,8 @@ export function SlotTile({
   // The API picks the color when the slot is saved, so until then it's gray.
   const tile = `${base} ${color ? shades(color).tile : "bg-zinc-100"}`;
   const text = "text-lg font-semibold break-words text-zinc-900";
+  // Clickable tiles lift a little on hover and sink when pressed.
+  const lift = "transition duration-200 ease-out hover:-translate-y-1 hover:shadow-md active:scale-[0.97]";
 
   if (editing) {
     return (
@@ -110,7 +112,7 @@ export function SlotTile({
       <button
         onClick={startEditing}
         aria-label={`Add ${label.toLowerCase()}`}
-        className={`${tile} text-7xl font-light text-zinc-400 hover:brightness-95`}
+        className={`${tile} ${lift} text-7xl font-light text-zinc-400 hover:brightness-95`}
       >
         +
       </button>
@@ -119,8 +121,10 @@ export function SlotTile({
 
   const content = <span className={text}>{title}</span>;
   return (
-    // In edit mode, a dashed outline shows the tile can be renamed.
-    <div className={`${tile} ${editMode ? "outline-2 outline-offset-2 outline-zinc-900/30 outline-dashed" : ""}`}>
+    // In edit mode, a dashed outline and a gentle wiggle show the tile can be renamed.
+    <div
+      className={`${tile} ${lift} ${editMode ? "animate-wiggle outline-2 outline-offset-2 outline-zinc-900/30 outline-dashed" : ""}`}
+    >
       {href && !editMode ? (
         <Link href={href} className="flex h-full w-full items-center justify-center">
           {content}
@@ -135,7 +139,7 @@ export function SlotTile({
         </button>
       )}
       {editMode && (
-        <div className="absolute top-2 right-2 flex gap-1">
+        <div className="absolute top-2 right-2 flex animate-fade-in gap-1">
           <button
             onClick={() => setPicking(true)}
             aria-label={`Change color of ${title}`}
@@ -162,4 +166,4 @@ export function SlotTile({
 
 /** The small round buttons in a tile's corner. */
 export const badge =
-  "rounded-full bg-white/80 px-2 py-0.5 text-sm text-zinc-800 shadow-sm hover:bg-white";
+  "rounded-full bg-white/80 px-2 py-0.5 text-sm text-zinc-800 shadow-sm transition hover:bg-white active:scale-90";

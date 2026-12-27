@@ -68,7 +68,7 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-10 py-12">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 animate-fade-in flex-col gap-10 px-10 py-12">
       <header>
         <h1 className="text-6xl font-black tracking-tight">GYST</h1>
         <p className="mt-1 text-lg text-zinc-500">get your stuff together</p>
@@ -78,7 +78,7 @@ export default function Home() {
       {loading ? null : goals.length > 0 && !adding ? (
         <button
           onClick={() => setAdding(true)}
-          className="self-start rounded-full bg-zinc-900 px-5 py-2 text-sm font-semibold text-white hover:bg-zinc-700"
+          className="btn-primary self-start"
         >
           + New goal
         </button>
@@ -95,12 +95,12 @@ export default function Home() {
               onChange={(event) => setTitle(event.target.value)}
               placeholder="e.g. Run a marathon"
               aria-label="Primary goal title"
-              className="flex-1 rounded-xl border border-zinc-300 bg-white px-4 py-3 text-zinc-900 outline-none focus:border-yellow-500 focus:ring-2 focus:ring-yellow-300"
+              className="flex-1 rounded-full border border-zinc-300 bg-white px-5 py-3 text-zinc-900 outline-none transition focus:border-yellow-500 focus:ring-2 focus:ring-yellow-300"
             />
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-zinc-900 px-6 py-3 font-semibold text-white hover:bg-zinc-700 disabled:opacity-50"
+              className="btn-primary px-6"
             >
               {saving ? "Saving…" : "Save"}
             </button>
@@ -111,7 +111,7 @@ export default function Home() {
                   setAdding(false);
                   setSaveError(null);
                 }}
-                className="rounded-xl px-4 py-3 text-zinc-500 hover:text-zinc-900"
+                className="btn-secondary"
               >
                 Cancel
               </button>
@@ -139,7 +139,7 @@ export default function Home() {
                 setLoading(true);
                 setLoadAttempt((n) => n + 1);
               }}
-              className="rounded-lg border border-red-300 px-3 py-1 text-sm hover:bg-red-100"
+              className="rounded-full border border-red-300 px-3 py-1 text-sm transition hover:bg-red-100"
             >
               Try again
             </button>
@@ -149,18 +149,23 @@ export default function Home() {
           <button
             onClick={() => inputRef.current?.focus()}
             aria-label="Add your first primary goal"
-            className={`flex aspect-square w-56 items-center justify-center rounded-3xl ${shades("yellow").tile} text-8xl font-light text-white hover:brightness-95`}
+            className={`flex aspect-square w-56 items-center justify-center rounded-3xl ${shades("yellow").tile} text-8xl font-light text-white transition duration-200 ease-out hover:-translate-y-1 hover:shadow-md active:scale-[0.97] hover:brightness-95`}
           >
             +
           </button>
         ) : (
           <ul className="grid grid-cols-4 gap-6">
-            {goals.map((goal) => (
-              <li key={goal.id}>
+            {goals.map((goal, index) => (
+              // Staggered like the grids: each goal appears a moment after the last.
+              <li
+                key={goal.id}
+                className="animate-fade-in-up"
+                style={{ animationDelay: `${index * 30}ms` }}
+              >
                 {/* Each goal opens its 3x3 grid of supporting goals. */}
                 <Link
                   href={`/goals/${goal.id}`}
-                  className={`flex aspect-square items-center justify-center rounded-3xl ${shades(goal.color).tile} p-5 text-center text-lg font-semibold break-words text-zinc-900 hover:brightness-95`}
+                  className={`flex aspect-square items-center justify-center rounded-3xl ${shades(goal.color).tile} p-5 text-center text-lg font-semibold break-words text-zinc-900 transition duration-200 ease-out hover:-translate-y-1 hover:shadow-md active:scale-[0.97] hover:brightness-95`}
                 >
                   {goal.title}
                 </Link>

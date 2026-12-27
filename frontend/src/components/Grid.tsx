@@ -19,8 +19,14 @@ type GridProps = {
 export function Grid({ center, slots }: GridProps) {
   return (
     <div className="grid w-full max-w-[min(42rem,75vh)] grid-cols-3 gap-4">
-      {CELLS.map((cell) => (
-        <div key={cell} className="aspect-square">
+      {CELLS.map((cell, index) => (
+        // Each cell fades in a moment after the one before, so the grid
+        // "deals out" left to right instead of appearing all at once.
+        <div
+          key={cell}
+          className="aspect-square animate-fade-in-up"
+          style={{ animationDelay: `${index * 30}ms` }}
+        >
           {cell === "center" ? center : slots[cell]}
         </div>
       ))}
