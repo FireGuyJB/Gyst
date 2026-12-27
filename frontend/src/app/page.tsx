@@ -9,6 +9,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import Link from "next/link";
 
+import { PresetPicker } from "@/components/PresetPicker";
 import { createGoal, describeError, type Goal, listGoals } from "@/lib/api";
 import { shades } from "@/lib/colors";
 
@@ -124,6 +125,9 @@ export default function Home() {
           )}
         </section>
       )}
+
+      {/* Or skip typing and start from a ready-made chart (feature 006). */}
+      {!loading && <PresetPicker />}
 
       <section aria-label="Your goals">
         {loading ? (

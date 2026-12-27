@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.models import Task
+from app.models import Task, TaskCompletion
 
 
 def test_list_goals_is_empty_at_first(client: TestClient):
@@ -170,6 +170,26 @@ def test_delete_goal_removes_supporting_goals_and_tasks(
     assert client.get(f"/supporting-goals/{sg_id}").status_code == 404
     with db_session_factory() as db:
         assert db.scalar(select(func.count()).select_from(Task)) == 0  # no orphans left
+
+
+def test_delete_goal_removes_its_ticks(
+    client: TestClient, db_session_factory: sessionmaker[Session]
+):
+    """Ticks (feature 005) hang off tasks, so deleting the goal must remove them too."""
+    goal_id = client.post("/goals", json={"title": "Run a marathon"}).json()["id"]
+    sg_id = client.put(f"/goals/{goal_id}/supporting-goals/0", json={"title": "Endurance"}).json()[
+        "id"
+    ]
+    task = {"title": "Run 5k", "duration_minutes": 30, "frequency": "daily"}
+    task_id = client.put(f"/supporting-goals/{sg_id}/tasks/0", json=task).json()["id"]
+    assert (
+        client.put(f"/tasks/{task_id}/completions/2026-12-28", json={"count": 1}).status_code == 200
+    )
+
+    assert client.delete(f"/goals/{goal_id}").status_code == 204
+
+    with db_session_factory() as db:
+        assert db.scalar(select(func.count()).select_from(TaskCompletion)) == 0
 
 
 def test_delete_missing_goal_is_404(client: TestClient):
