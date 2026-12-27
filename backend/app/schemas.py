@@ -87,7 +87,7 @@ class GoalDetail(GoalRead):
     supporting_goals: list[SupportingGoalRead]
 
 
-Frequency = Literal["daily", "days", "weekly", "per_day"]
+Frequency = Literal["daily", "days", "weekly", "per_day", "once"]
 Weekday = Annotated[int, Field(ge=0, le=6)]  # Monday = 0 ... Sunday = 6
 
 

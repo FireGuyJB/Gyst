@@ -84,3 +84,9 @@ def test_six_times_a_week():
 
 def test_empty():
     assert schedule_week([]) == {}
+
+
+def test_schedule_week_ignores_once_tasks_for_load():
+    # A long one-off task adds no load, so the weekly task still lands on Monday.
+    tasks = [task(1, "once", 60), task(2, "weekly", times_per_week=1)]
+    assert schedule_week(tasks) == {1: [], 2: [0]}

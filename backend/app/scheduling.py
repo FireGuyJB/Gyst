@@ -21,7 +21,7 @@ class Occurrence:
     """The parts of a task the scheduler needs."""
 
     id: int
-    frequency: str  # "daily" | "days" | "weekly" | "per_day"
+    frequency: str  # "daily" | "days" | "weekly" | "per_day" | "once"
     duration_minutes: int
     weekdays: list[int]  # only for "days"
     times_per_week: int | None  # only for "weekly"
@@ -44,6 +44,9 @@ def schedule_week(tasks: Sequence[Occurrence]) -> dict[int, list[int]]:
     # 1. Fixed tasks: their days are known, they just add to the load.
     for t in tasks:
         if t.frequency == "weekly":
+            continue
+        if t.frequency == "once":  # a one-off has no weekdays and adds no load
+            result[t.id] = []
             continue
         days = sorted(t.weekdays) if t.frequency == "days" else list(DAYS)
         minutes = t.duration_minutes * (t.times_per_day or 1)
